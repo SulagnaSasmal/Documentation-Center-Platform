@@ -135,7 +135,6 @@ The platform supports dark and light themes via a toggle button (◐ / ☀) in t
 ### Repository Notes
 
 - `docforge-platform.html` — primary application (production-ready)
-- `documentation (1).html` — draft/working file (not part of the published platform, excluded from deployment)
 
 ## Future Enhancements
 
