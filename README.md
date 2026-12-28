@@ -90,7 +90,8 @@ Documentation-Center-Platform/
 ├── demo.html               # Interactive prototype
 ├── docforge-platform.html  # Earlier version of the prototype
 ├── PRODUCT_SPEC.md         # Product specification and roadmap
-└── README.md               # This file
+├── README.md               # This file
+└── LICENSE                 # MIT License
 ```
 
 ## Who This Is For
@@ -114,7 +115,7 @@ The platform uses CSS custom properties for theming. Override any variable in `:
 
 ## License
 
-MIT — Free for personal and commercial use.
+[MIT](LICENSE): free for personal and commercial use.
 
 ---
 
