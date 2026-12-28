@@ -1,6 +1,6 @@
 # DocForge — Docs-as-Code Platform
 
-> An interactive prototype of an end-to-end Docs-as-Code workflow. It shows how the platform would work, using sample data. It is not a finished product.
+> An interactive prototype of an end-to-end Docs-as-Code workflow. It shows how the platform would work. The editor and style linter are real, and the rest uses sample data. It is not a finished product.
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Version](https://img.shields.io/badge/version-0.1-blue)
@@ -23,7 +23,7 @@ Markdown Source → Git Version Control → CI/CD Pipeline → Multi-Format Outp
 | **Dashboard** | Pipeline visualization, build history, project structure, content metrics | Sample data |
 | **Editor** | Markdown editor with rendered preview and YAML frontmatter | Works, but doesn't save your text |
 | **Content Map** | DITA-based topic taxonomy (Concept, Task, Reference, Tutorial, Troubleshoot) | Sample data |
-| **Style Linter** | Quality checks against the Microsoft Style Guide, with scoring | Sample results |
+| **Style Linter** | Structure and terminology checks on the document in the editor, with a score and line numbers | Works, using [dochealth](https://github.com/SulagnaSasmal/docforge-lint) in the browser |
 | **Build Outputs** | Previews of HTML, PDF, OpenAPI, JSON, Postman, and changelog outputs | Sample previews |
 | **Configuration** | `docforge.config.yml` with build, lint, and deploy settings | Sample settings |
 
@@ -31,7 +31,7 @@ The **Build** and **Deploy** buttons are simulated. They don't build or publish 
 
 ## Architecture & Principles
 
-The prototype is designed around these documentation engineering principles. The linting and pipeline described here are the intended design, not working features:
+The prototype is designed around these documentation engineering principles. Vale, readability scoring, link validation, and the pipeline are the intended design, not working features:
 
 ### Content as Source Code
 - Markdown files are the **single source of truth**
@@ -58,7 +58,7 @@ The prototype is designed around these documentation engineering principles. The
 
 ## Tech Stack
 
-- **Frontend**: Vanilla HTML/CSS/JS (zero dependencies, single file)
+- **Frontend**: Vanilla HTML/CSS/JS (no build step)
 - **Fonts**: Source Serif 4 (headings), Outfit (body), JetBrains Mono (code)
 - **Design System**: Custom dark theme with warm amber accent
 - **Markdown Renderer**: Custom lightweight parser (live preview)
@@ -66,7 +66,7 @@ The prototype is designed around these documentation engineering principles. The
 ## Quick Start
 
 ### Option 1: Open Directly
-Open `demo.html` in any modern browser for the demo, or `index.html` for the landing page. No build step, no server, no dependencies.
+Open `demo.html` in any modern browser for the demo, or `index.html` for the landing page. No build step and no server.
 
 ### Option 2: GitHub Pages
 1. Fork this repository
@@ -88,6 +88,7 @@ npx serve .
 Documentation-Center-Platform/
 ├── index.html              # Landing page
 ├── demo.html               # Interactive prototype
+├── dochealth.js            # Style checker, built from the dochealth repository
 ├── docforge-platform.html  # Earlier version of the prototype
 ├── PRODUCT_SPEC.md         # Product specification and roadmap
 ├── README.md               # This file
@@ -132,13 +133,13 @@ The platform supports dark and light themes via a toggle button (◐ / ☀) in t
 Not built yet:
 
 - Connection to a real GitHub repository
-- Real style linting
+- Vale rules, readability scoring, and link checks
 - Real build, PDF, and API outputs
 - User accounts and saved documents
 
 See the [product specification](PRODUCT_SPEC.md) for the plan.
 
-For a tool that does lint and score Markdown documentation, see [dochealth](https://github.com/SulagnaSasmal/docforge-lint).
+To lint a whole documentation project from the command line, use [dochealth](https://github.com/SulagnaSasmal/docforge-lint). To update the copy used here, run `npm run build:browser` in that repository and copy `dist-browser/dochealth.js` into this one.
 
 ## Future Enhancements
 

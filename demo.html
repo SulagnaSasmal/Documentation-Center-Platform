@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DocForge — Interactive Demo · Docs-as-Code Platform</title>
-<meta name="description" content="Explore DocForge live. Markdown editor with real-time preview, DITA content map, Vale/MSTP style linter, multi-format build outputs (HTML, PDF, OpenAPI, Postman), pipeline dashboard, and YAML config. No login required.">
-<meta name="keywords" content="docs-as-code demo, documentation engineering, DITA content map, Vale linter, MSTP, markdown editor, build pipeline, Sulagna Sasmal">
+<meta name="description" content="Explore DocForge live. Markdown editor with real-time preview, DITA content map, working style linter, multi-format build outputs (HTML, PDF, OpenAPI, Postman), pipeline dashboard, and YAML config. No login required.">
+<meta name="keywords" content="docs-as-code demo, documentation engineering, DITA content map, documentation linter, MSTP, markdown editor, build pipeline, Sulagna Sasmal">
 <meta name="author" content="Sulagna Sasmal">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://sulagnasasmal.github.io/Documentation-Center-Platform/demo.html">
@@ -947,10 +947,29 @@ body {
   margin-top: 4px;
   display: flex; align-items: center; gap: 4px;
 }
-.lint-file {
+.lint-line {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 11px; color: var(--text-dim);
+  font-size: 12px; color: var(--accent);
+  background: none; border: 0; padding: 2px 4px;
+  text-decoration: underline; cursor: pointer;
   flex-shrink: 0;
+}
+.lint-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.lint-actions button {
+  font: inherit; font-size: 12.5px; font-weight: 500;
+  color: var(--text-primary); background: var(--bg-surface);
+  border: 1px solid var(--border-light); border-radius: var(--radius);
+  padding: 7px 14px; cursor: pointer;
+}
+.lint-actions button:hover { border-color: var(--accent); }
+.lint-count { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.lint-number { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; }
+.lint-content { min-width: 0; overflow-wrap: anywhere; }
+.lint-note { font-size: 12.5px; line-height: 1.6; color: var(--text-secondary); margin-top: 16px; }
+@media (max-width: 700px) {
+  .linter-score-row { display: grid; grid-template-columns: 1fr 1fr; }
+  .lint-row { flex-wrap: wrap; }
+  .lint-content { flex-basis: 100%; order: 3; }
 }
 
 /* ────────────────────────────────────────────
@@ -1138,7 +1157,14 @@ body {
   .dash-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 768px) {
-  .sidebar { display: none; }
+  .app { flex-direction: column; }
+  .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); }
+  .sidebar > :not(.sidebar-nav) { display: none; }
+  .sidebar-nav { flex: none; display: flex; overflow-x: auto; padding: 0; }
+  .sidebar-nav > :not(.nav-item) { display: none; }
+  .nav-item { flex-shrink: 0; white-space: nowrap; }
+  .topbar .breadcrumb { display: none; }
+  .app > :last-child { min-height: 0; }
   .stats-row { grid-template-columns: 1fr; }
   .arch-grid { grid-template-columns: 1fr; }
   .editor-split { flex-direction: column; }
@@ -1422,7 +1448,7 @@ body {
       <div class="nav-group-title">Quality</div>
       <div class="nav-item" onclick="switchView('linter')">
         <span class="icon">◉</span> Style Linter
-        <span class="badge badge-purple">3</span>
+        <span class="badge badge-purple" id="lintBadge" title="Findings">–</span>
       </div>
       <div class="nav-item" onclick="switchView('outputs')">
         <span class="icon">⧉</span> Build Outputs
@@ -1907,127 +1933,39 @@ except AuthenticationError:
       <div class="view-panel" id="view-linter">
         <div class="linter-view animate-in">
           <div class="linter-header">
-            <h2>Style Guide Linter</h2>
-            <p style="font-size:13.5px; color:var(--text-secondary);">Automated checks against Microsoft Writing Style Guide, Vale, and custom project rules.</p>
+            <h2>Style Linter</h2>
+            <p style="font-size:13.5px; color:var(--text-secondary);">These are real results for the document in the Editor, from <a href="https://github.com/SulagnaSasmal/docforge-lint" target="_blank" rel="noopener" style="color:var(--accent);">dochealth</a>. The check runs in your browser, so your text isn't sent anywhere.</p>
+            <div class="lint-actions">
+              <button type="button" id="lintEdit">Edit the document</button>
+              <button type="button" id="lintExample">Try an example with problems</button>
+              <button type="button" id="lintReset">Restore the original</button>
+            </div>
           </div>
 
-          <div class="linter-score-row">
+          <div class="linter-score-row" aria-live="polite">
             <div class="score-card">
               <div class="score-ring">
-                <svg width="80" height="80" viewBox="0 0 80 80">
+                <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
                   <circle cx="40" cy="40" r="34" fill="none" stroke="var(--border)" stroke-width="6"/>
-                  <circle cx="40" cy="40" r="34" fill="none" stroke="var(--green)" stroke-width="6"
-                    stroke-dasharray="${2*Math.PI*34}" stroke-dashoffset="${2*Math.PI*34*(1-0.94)}"
-                    stroke-linecap="round" style="stroke-dasharray:213.6; stroke-dashoffset:12.8;"/>
+                  <circle id="lintRing" cx="40" cy="40" r="34" fill="none" stroke="var(--green)" stroke-width="6" stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
                 </svg>
-                <span class="value" style="color:var(--green);">94</span>
+                <span class="value" id="lintScore">–</span>
               </div>
-              <div class="score-label">Overall Score</div>
+              <div class="score-label" id="lintVerdict">Score out of 100</div>
             </div>
-            <div class="score-card">
-              <div class="score-ring">
-                <svg width="80" height="80" viewBox="0 0 80 80">
-                  <circle cx="40" cy="40" r="34" fill="none" stroke="var(--border)" stroke-width="6"/>
-                  <circle cx="40" cy="40" r="34" fill="none" stroke="var(--blue)" stroke-width="6"
-                    stroke-linecap="round" style="stroke-dasharray:213.6; stroke-dashoffset:21.4;"/>
-                </svg>
-                <span class="value" style="color:var(--blue);">90</span>
-              </div>
-              <div class="score-label">Readability</div>
-            </div>
-            <div class="score-card">
-              <div class="score-ring">
-                <svg width="80" height="80" viewBox="0 0 80 80">
-                  <circle cx="40" cy="40" r="34" fill="none" stroke="var(--border)" stroke-width="6"/>
-                  <circle cx="40" cy="40" r="34" fill="none" stroke="var(--accent)" stroke-width="6"
-                    stroke-linecap="round" style="stroke-dasharray:213.6; stroke-dashoffset:6.4;"/>
-                </svg>
-                <span class="value" style="color:var(--accent);">97</span>
-              </div>
-              <div class="score-label">Consistency</div>
-            </div>
-            <div class="score-card">
-              <div class="score-ring">
-                <svg width="80" height="80" viewBox="0 0 80 80">
-                  <circle cx="40" cy="40" r="34" fill="none" stroke="var(--border)" stroke-width="6"/>
-                  <circle cx="40" cy="40" r="34" fill="none" stroke="var(--green)" stroke-width="6"
-                    stroke-linecap="round" style="stroke-dasharray:213.6; stroke-dashoffset:0;"/>
-                </svg>
-                <span class="value" style="color:var(--green);">100</span>
-              </div>
-              <div class="score-label">Links Valid</div>
-            </div>
+            <div class="score-card lint-count"><div class="lint-number" id="lintErrors">–</div><div class="score-label">Errors (−5 each)</div></div>
+            <div class="score-card lint-count"><div class="lint-number" id="lintWarnings">–</div><div class="score-label">Warnings (−2 each)</div></div>
+            <div class="score-card lint-count"><div class="lint-number" id="lintWords">–</div><div class="score-label">Words</div></div>
           </div>
 
           <div class="lint-results">
             <div class="lint-result-header">
-              <h3>Lint Results: 7 findings across 4 files</h3>
-              <span style="font-size:11px; color:var(--text-muted); font-family:'JetBrains Mono',monospace;">Last run: 3 min ago</span>
+              <h3 id="lintSummary">Results</h3>
             </div>
-            <div class="lint-row">
-              <span class="lint-severity error">Error</span>
-              <div class="lint-content">
-                <div class="lint-rule">Microsoft.Passive</div>
-                <div class="lint-message">"The payment <u>was declined</u> by the issuing bank" — Use active voice for clarity.</div>
-                <div class="lint-suggestion">✦ Fix: "The issuing bank declined the payment"</div>
-              </div>
-              <span class="lint-file">payments.md:42</span>
-            </div>
-            <div class="lint-row">
-              <span class="lint-severity error">Error</span>
-              <div class="lint-content">
-                <div class="lint-rule">DocForge.TaskFirst</div>
-                <div class="lint-message">Task topic starts with background context instead of user goal. Lead with the action.</div>
-                <div class="lint-suggestion">✦ Fix: Start with "To configure webhooks, ..." instead of "Webhooks are a way to..."</div>
-              </div>
-              <span class="lint-file">webhooks.md:1</span>
-            </div>
-            <div class="lint-row">
-              <span class="lint-severity warn">Warn</span>
-              <div class="lint-content">
-                <div class="lint-rule">Vale.Readability</div>
-                <div class="lint-message">Flesch-Kincaid grade level is 14.2; aim for grade 10 or lower for developer docs.</div>
-                <div class="lint-suggestion">✦ Simplify long sentences in the "Architecture Overview" section</div>
-              </div>
-              <span class="lint-file">architecture.md</span>
-            </div>
-            <div class="lint-row">
-              <span class="lint-severity warn">Warn</span>
-              <div class="lint-content">
-                <div class="lint-rule">Microsoft.Wordiness</div>
-                <div class="lint-message">"In order to" → "To" — Remove unnecessary wordiness.</div>
-                <div class="lint-suggestion">✦ 3 occurrences found</div>
-              </div>
-              <span class="lint-file">quickstart.md:18,31,56</span>
-            </div>
-            <div class="lint-row">
-              <span class="lint-severity info">Info</span>
-              <div class="lint-content">
-                <div class="lint-rule">DocForge.Terminology</div>
-                <div class="lint-message">Inconsistent capitalization: "API key" vs "API Key" vs "api key".</div>
-                <div class="lint-suggestion">✦ Standardize to "API key" (lowercase 'key') per style guide</div>
-              </div>
-              <span class="lint-file">Multiple files</span>
-            </div>
-            <div class="lint-row">
-              <span class="lint-severity info">Info</span>
-              <div class="lint-content">
-                <div class="lint-rule">DocForge.ProgressiveDisclosure</div>
-                <div class="lint-message">Reference page exceeds 2,500 words. Consider splitting into sub-topics for scannability.</div>
-                <div class="lint-suggestion">✦ Split into: "Endpoints", "Request Parameters", and "Response Schema"</div>
-              </div>
-              <span class="lint-file">payments.md</span>
-            </div>
-            <div class="lint-row">
-              <span class="lint-severity info">Info</span>
-              <div class="lint-content">
-                <div class="lint-rule">DocForge.CodeSamples</div>
-                <div class="lint-message">4 endpoints missing code samples in non-primary languages (Go, Ruby).</div>
-                <div class="lint-suggestion">✦ Add SDK examples for all supported languages</div>
-              </div>
-              <span class="lint-file">api-reference/*.md</span>
-            </div>
+            <div id="lintRows"></div>
           </div>
+
+          <p class="lint-note"><strong>What it checks:</strong> required page details, heading order, task pages that don't start with the action, phrases that depend on reading order, long pages, and two sample terms (use "sign in" and "select"). It doesn't check grammar, passive voice, reading level, or links.</p>
         </div>
       </div>
 
@@ -2243,6 +2181,7 @@ except AuthenticationError:
   </div><!-- main-area -->
 </div><!-- app -->
 
+<script src="dochealth.js"></script>
 <script>
 // ── VIEW SWITCHING ──
 function switchView(view) {
@@ -2265,8 +2204,138 @@ function switchView(view) {
 
   // Render editor preview when switching to editor
   if (view === 'editor') renderPreview();
+  if (view === 'linter') renderLint();
   if (view === 'outputs') showOutput('html');
 }
+
+// ── STYLE LINTER (real checks, by dochealth) ──
+const LINT_TERMS = [
+  { canonical: 'sign in', variants: ['log in', 'login'] },
+  { canonical: 'select', variants: ['click', 'tap'] }
+];
+
+const LINT_EXAMPLE = `---
+title: "Reset your password"
+topic_type: task
+---
+
+# Reset your password
+
+This page explains how passwords work in the Nexus dashboard.
+
+### Before you start
+
+As mentioned above, you need to log in first.
+
+1. Open **Settings** and click **Security**.
+2. Tap **Reset password**.
+
+# Next steps
+
+See below for more options.
+`;
+
+const mdEditor = document.getElementById('mdEditor');
+const LINT_ORIGINAL = mdEditor.value;
+
+function lintElement(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function openEditor(line) {
+  document.querySelector(`.nav-item[onclick="switchView('editor')"]`).click();
+  mdEditor.focus();
+  if (!line) return;
+  const lines = mdEditor.value.split('\n');
+  const start = lines.slice(0, line - 1).join('\n').length + (line > 1 ? 1 : 0);
+  mdEditor.setSelectionRange(start, start + (lines[line - 1] || '').length);
+  mdEditor.scrollTop = mdEditor.scrollHeight * (line - 1) / lines.length - mdEditor.clientHeight / 3;
+}
+
+function renderLint() {
+  const show = (id, value) => { document.getElementById(id).textContent = value; };
+  const rows = document.getElementById('lintRows');
+  const ring = document.getElementById('lintRing');
+  const score = document.getElementById('lintScore');
+  rows.replaceChildren();
+
+  let result;
+  let problem;
+  if (typeof dochealth === 'undefined') {
+    problem = "The checker didn't load. Refresh the page to try again.";
+  } else {
+    try {
+      result = dochealth.checkMarkdown(mdEditor.value, LINT_TERMS);
+    } catch (error) {
+      problem = "The settings block at the top of the document isn't valid YAML. Fix it to see your score. " + String(error.message).split('\n')[0];
+    }
+  }
+
+  if (!result) {
+    ['lintScore', 'lintErrors', 'lintWarnings', 'lintWords', 'lintBadge'].forEach(id => show(id, '–'));
+    ring.setAttribute('stroke-dashoffset', '213.6');
+    score.style.color = '';
+    show('lintVerdict', 'No score');
+    show('lintSummary', "Couldn't check this document");
+    const row = lintElement('div', 'lint-row');
+    row.append(lintElement('div', 'lint-message', problem));
+    rows.append(row);
+    return;
+  }
+
+  const { findings } = result;
+  const count = severity => findings.filter(f => f.severity === severity).length;
+  const color = result.passed ? 'var(--green)' : 'var(--red)';
+  show('lintScore', result.score);
+  show('lintErrors', count('error'));
+  show('lintWarnings', count('warning'));
+  show('lintWords', result.wordCount.toLocaleString('en-US'));
+  show('lintBadge', findings.length);
+  show('lintVerdict', `${result.passed ? 'Passes' : 'Below'} the ${result.threshold}-point target`);
+  show('lintSummary', findings.length === 0 ? 'No problems found' : `${findings.length} ${findings.length === 1 ? 'problem' : 'problems'} found`);
+  score.style.color = color;
+  ring.setAttribute('stroke', color);
+  ring.setAttribute('stroke-dashoffset', String(213.6 * (1 - result.score / 100)));
+
+  if (findings.length === 0) {
+    const row = lintElement('div', 'lint-row');
+    row.append(lintElement('div', 'lint-message', 'Edit the document, or try the example, to see what the linter finds.'));
+    rows.append(row);
+  }
+
+  const labels = { error: ['error', 'Error'], warning: ['warn', 'Warning'], suggestion: ['info', 'Info'] };
+  for (const finding of findings) {
+    const [className, label] = labels[finding.severity];
+    const row = lintElement('div', 'lint-row');
+    const content = lintElement('div', 'lint-content');
+    content.append(lintElement('div', 'lint-rule', finding.ruleId), lintElement('div', 'lint-message', finding.message));
+    if (finding.suggestion) content.append(lintElement('div', 'lint-suggestion', 'Fix: ' + finding.suggestion));
+    const line = lintElement('button', 'lint-line', 'Line ' + finding.line);
+    line.type = 'button';
+    line.addEventListener('click', () => openEditor(finding.line));
+    row.append(lintElement('span', 'lint-severity ' + className, label), content, line);
+    rows.append(row);
+  }
+}
+
+function loadDocument(text) {
+  mdEditor.value = text;
+  renderPreview();
+  renderLint();
+}
+
+let lintTimer;
+mdEditor.addEventListener('input', () => {
+  clearTimeout(lintTimer);
+  lintTimer = setTimeout(renderLint, 300);
+});
+document.getElementById('lintEdit').addEventListener('click', () => openEditor());
+document.getElementById('lintExample').addEventListener('click', () => loadDocument(LINT_EXAMPLE));
+document.getElementById('lintReset').addEventListener('click', () => loadDocument(LINT_ORIGINAL));
+renderLint();
 
 // ── MARKDOWN PREVIEW (simple renderer) ──
 function renderPreview() {
@@ -2909,10 +2978,10 @@ function dfSetTheme(t) {
       title: 'Style Linter — Quality Gate',
       text: [
         "The Style Linter is the automated quality gate of the platform.",
-        "Every document gets scored from zero to a hundred against the Microsoft Writing Style Guide.",
-        "The linter flags passive voice, unclear terminology, sentences that are too long, missing alt text on images, and broken links.",
+        "It checks the document in the editor for real, and scores it from zero to a hundred.",
+        "The linter flags missing page details, skipped headings, inconsistent terms, pages that are too long, and task pages that don't start with the action.",
         "Here's why this matters in practice.",
-        "In a docs-as-code workflow, this linter runs inside your CI pipeline.",
+        "In a docs-as-code workflow, a linter like this one runs inside your CI pipeline.",
         "A Pull Request can be configured to fail if the quality score drops below your threshold.",
         "Documentation quality becomes measurable and enforceable — exactly like code quality.",
         "No more 'someone will fix the style later.' The pipeline won't let that slide.",
