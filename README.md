@@ -1,33 +1,37 @@
 # DocForge — Docs-as-Code Platform
 
-> A production-grade, interactive demonstration of an end-to-end Docs-as-Code workflow. Built as a single-file application showcasing modern documentation engineering principles.
+> An interactive prototype of an end-to-end Docs-as-Code workflow. It shows how the platform would work, using sample data. It is not a finished product.
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-1.0.0-brightgreen)
-![Status](https://img.shields.io/badge/status-production--ready-success)
+![Version](https://img.shields.io/badge/version-0.1-blue)
+![Status](https://img.shields.io/badge/status-interactive%20prototype-orange)
 
 ## What This Project Demonstrates
 
-DocForge is a fully interactive prototype of a **Docs-as-Code platform** — the kind of documentation infrastructure used by companies like Stripe, Vercel, and Cloudflare. It demonstrates the complete lifecycle of treating documentation as source code:
+DocForge is an interactive prototype of a **Docs-as-Code platform** — the kind of documentation infrastructure used by companies like Stripe, Vercel, and Cloudflare. It walks through the complete lifecycle of treating documentation as source code:
 
 ```
 Markdown Source → Git Version Control → CI/CD Pipeline → Multi-Format Output → CDN Deploy
 ```
 
-### Live Features (All Working)
+**[Open the live demo](https://sulagnasasmal.github.io/Documentation-Center-Platform/demo.html)**
 
-| View | What It Shows |
-|------|--------------|
-| **Dashboard** | Pipeline visualization, build history, project structure, content metrics |
-| **Editor** | Live Markdown editor with real-time rendered preview, YAML frontmatter |
-| **Content Map** | DITA-based topic taxonomy (Concept, Task, Reference, Tutorial, Troubleshoot) |
-| **Style Linter** | Automated quality checks against Microsoft Style Guide with scoring |
-| **Build Outputs** | Multi-format output previews (HTML, PDF, OpenAPI, JSON, Postman, Changelog) |
-| **Configuration** | Full `docforge.config.yml` with toggleable build/lint/deploy settings |
+### What Works and What Is Simulated
+
+| View | What It Shows | Status |
+|------|--------------|--------|
+| **Dashboard** | Pipeline visualization, build history, project structure, content metrics | Sample data |
+| **Editor** | Markdown editor with rendered preview and YAML frontmatter | Works, but doesn't save your text |
+| **Content Map** | DITA-based topic taxonomy (Concept, Task, Reference, Tutorial, Troubleshoot) | Sample data |
+| **Style Linter** | Quality checks against the Microsoft Style Guide, with scoring | Sample results |
+| **Build Outputs** | Previews of HTML, PDF, OpenAPI, JSON, Postman, and changelog outputs | Sample previews |
+| **Configuration** | `docforge.config.yml` with build, lint, and deploy settings | Sample settings |
+
+The **Build** and **Deploy** buttons are simulated. They don't build or publish anything.
 
 ## Architecture & Principles
 
-This project embodies several key documentation engineering principles:
+The prototype is designed around these documentation engineering principles. The linting and pipeline described here are the intended design, not working features:
 
 ### Content as Source Code
 - Markdown files are the **single source of truth**
@@ -62,12 +66,12 @@ This project embodies several key documentation engineering principles:
 ## Quick Start
 
 ### Option 1: Open Directly
-Just open `index.html` in any modern browser. No build step, no server, no dependencies.
+Open `demo.html` in any modern browser for the demo, or `index.html` for the landing page. No build step, no server, no dependencies.
 
 ### Option 2: GitHub Pages
 1. Fork this repository
 2. Go to **Settings → Pages → Deploy from main branch**
-3. Your docs platform is live at `your-username.github.io/docforge-platform`
+3. Your docs platform is live at `your-username.github.io/Documentation-Center-Platform`
 
 ### Option 3: Local Server
 ```bash
@@ -81,10 +85,12 @@ npx serve .
 ## Project Structure
 
 ```
-docforge-platform/
-├── index.html          # Complete application (single file)
-├── README.md           # This file
-└── LICENSE             # MIT License
+Documentation-Center-Platform/
+├── index.html              # Landing page
+├── demo.html               # Interactive prototype
+├── docforge-platform.html  # Earlier version of the prototype
+├── PRODUCT_SPEC.md         # Product specification and roadmap
+└── README.md               # This file
 ```
 
 ## Who This Is For
@@ -120,21 +126,18 @@ The platform supports dark and light themes via a toggle button (◐ / ☀) in t
 
 ## Status
 
-**Capstone — Infrastructure Layer — Production-Ready**
+**Interactive prototype, version 0.1.** The interface is complete, but there is no backend.
 
-| Feature | Status |
-|---------|--------|
-| Dashboard (pipeline, build history, metrics) | Complete |
-| Live Markdown editor with real-time preview | Complete |
-| DITA-based content map (5 topic types) | Complete |
-| Vale/MSTP style linter with scoring | Complete |
-| Multi-format build outputs (HTML, PDF, OpenAPI, JSON, Postman, Changelog) | Complete |
-| Configuration panel (docforge.config.yml) | Complete |
-| Dark / light theme support | Complete |
+Not built yet:
 
-### Repository Notes
+- Connection to a real GitHub repository
+- Real style linting
+- Real build, PDF, and API outputs
+- User accounts and saved documents
 
-- `docforge-platform.html` — primary application (production-ready)
+See the [product specification](PRODUCT_SPEC.md) for the plan.
+
+For a tool that does lint and score Markdown documentation, see [dochealth](https://github.com/SulagnaSasmal/docforge-lint).
 
 ## Future Enhancements
 
