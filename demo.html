@@ -3160,16 +3160,16 @@ function dfSetTheme(t) {
     synth.onvoiceschanged = function () {};
   }
 
-  // ── Init panel: open by default and prime intro ────────────────────────
+  // ── Init panel: open on wide screens and prime intro ────────────────────────
   (function init() {
     var tr = document.getElementById('tts-transcript');
     if (tr) tr.innerHTML =
       '<strong>&#8617; Press Intro to start.</strong> Get a guided walkthrough from the beginning &mdash; ' +
       'or click any section in the sidebar, then press <strong>&#9654; Narrate</strong>. ' +
       'Enable <strong>Auto</strong> to hear narration automatically as you explore.';
-    // Open the narrator panel on first load so the guide is immediately visible
+    // Open the guide on first load, except on phones, where it covers the page
     var panel = document.getElementById('tts-panel');
-    if (panel) { panel.classList.add('open'); _panelOpen = true; }
+    if (panel && !window.matchMedia('(max-width: 768px)').matches) { panel.classList.add('open'); _panelOpen = true; }
   })();
 
 }());
