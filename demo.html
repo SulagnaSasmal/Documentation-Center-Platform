@@ -977,6 +977,7 @@ body {
    ──────────────────────────────────────────── */
 .outputs-view { padding: 28px; overflow-y: auto; }
 
+.sample-label { display: inline-block; margin-bottom: 10px; padding: 2px 8px; border: 1px solid var(--accent); border-radius: 4px; font-size: 12px; font-weight: 600; color: var(--accent); }
 .output-header { margin-bottom: 24px; }
 .output-header h2 {
   font-family: 'Source Serif 4', serif;
@@ -1498,6 +1499,7 @@ body {
         <div class="dashboard animate-in">
 
           <div class="dash-hero">
+            <div class="sample-label">Sample data</div>
             <h1>nexus-platform-docs</h1>
             <p>Enterprise documentation for the Nexus Cloud Platform. Built with Docs-as-Code: Markdown source, Git-versioned, CI/CD deployed.</p>
           </div>
@@ -1832,6 +1834,7 @@ except AuthenticationError:
         <div class="architecture-view animate-in">
 
           <div class="arch-header">
+            <div class="sample-label">Sample data</div>
             <h2>Content Architecture</h2>
             <p>Topic-based information architecture following DITA principles. Content is structured as reusable, single-purpose topics.</p>
           </div>
@@ -1973,6 +1976,7 @@ except AuthenticationError:
       <div class="view-panel" id="view-outputs">
         <div class="outputs-view animate-in">
           <div class="output-header">
+            <div class="sample-label">Sample data</div>
             <h2>Build Outputs</h2>
             <p style="font-size:13.5px; color:var(--text-secondary);">Single Markdown source → multiple publication formats. Content is treated as source code; all outputs are regenerable artifacts.</p>
           </div>
